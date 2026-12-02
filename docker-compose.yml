@@ -1,0 +1,63 @@
+# Run Proof Bot locally.
+#
+#   With a local NVIDIA GPU:   docker compose --profile gpu up --build
+#   With a prover elsewhere:   PROVER_URL=https://<host>/v1 docker compose up --build
+#                              (any OpenAI-compatible endpoint serving a Lean prover model)
+#
+# API on http://localhost:8000, token "dev-token" unless API_TOKEN is set.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: proofbot
+      POSTGRES_PASSWORD: proofbot
+      POSTGRES_DB: proofbot
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  lean:
+    build: ./lean
+    environment:
+      LEAN_SERVER_API_KEY: dev-lean
+      LEAN_SERVER_MAX_REPLS: "2"
+      LEAN_SERVER_MAX_REPL_MEM: 5G
+
+  prover:
+    profiles: ["gpu"]
+    image: vllm/vllm-openai:latest
+    command: ["--model", "${PROVER_MODEL:-deepseek-ai/DeepSeek-Prover-V2-7B}", "--max-model-len", "16384"]
+    volumes:
+      - models:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  api:
+    build: ./orchestrator
+    environment:
+      DATABASE_URL: postgresql://proofbot:proofbot@db:5432/proofbot
+      API_TOKEN: ${API_TOKEN:-dev-token}
+    ports:
+      - "8000:8000"
+    depends_on: [db]
+
+  worker:
+    build: ./orchestrator
+    command: ["python", "-m", "proofbot.worker"]
+    environment:
+      DATABASE_URL: postgresql://proofbot:proofbot@db:5432/proofbot
+      PROVER_URL: ${PROVER_URL:-http://prover:8000/v1}
+      PROVER_MODEL: ${PROVER_MODEL:-deepseek-ai/DeepSeek-Prover-V2-7B}
+      PROVER_PROMPT_STYLE: ${PROVER_PROMPT_STYLE:-deepseek}
+      LEAN_URL: http://lean:8000
+      LEAN_API_KEY: dev-lean
+      WORKER_CONCURRENCY: "4"
+    depends_on: [db, lean]
+
+volumes:
+  pgdata:
+  models:

@@ -25,7 +25,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r orchestrator/requirements.txt
-      - run: python tests/test_loop.py
+      - run: python test/test_loop.py
 
   build:
     needs: test

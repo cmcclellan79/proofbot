@@ -10,7 +10,7 @@ version: "2.0"
 services:
   # ── Public API: submit jobs, read status, download proofs ──
   api:
-    image: ghcr.io/cmcclellan79/proofbot-orchestrator:0.1.0   # build from ./orchestrator
+    image: ghcr.io/cmcclellan79/proofbot-orchestrator:0.1.1  # build from ./orchestrator
     env:
       - DATABASE_URL=postgresql://proofbot:CHANGE_ME_DB@db:5432/proofbot
       - API_TOKEN=CHANGE_ME_API                           # API refuses to start without it
@@ -28,7 +28,7 @@ services:
 
   # ── Workers: run the proof loop. Same image, different command. ──
   worker:
-    image: ghcr.io/cmcclellan79/proofbot-orchestrator:0.1.0
+    image: ghcr.io/cmcclellan79/proofbot-orchestrator:0.1.1
     command:
       - python
       - -m

@@ -88,4 +88,23 @@ assert len(m) == 1 and m[0]["content"].startswith("Complete the following")
 m = prover.build_messages(HEADER, STMT, "old code", "error: x")
 assert "old code" in m[0]["content"] and "error: x" in m[0]["content"]
 print("9 ok: deepseek and kimina prompt styles")
+
+# 10. Interpreting Lean responses fails closed (shapes from kimina-ast-client 0.2.2)
+I = lean.interpret
+ok = {"results": [{"id": "0", "time": 1.2, "response": {"env": 0, "messages": [
+    {"severity": "info", "pos": {"line": 1, "column": 0}, "data": "Goals accomplished"}]}}]}
+assert I(ok)[0] is True
+assert I({"results": [{"id": "0", "response": {"env": 0}}]})[0] is True            # no messages at all
+assert I({"results": [{"id": "0", "response": {"message": "Lean process timed out"}}]})[0] is False
+assert I({"results": [{"id": "0", "error": "no REPL available"}]})[0] is False
+assert I({"results": [{"id": "0", "response": None}]})[0] is False
+assert I({"results": [{"id": "0"}]})[0] is False
+assert I({"results": []})[0] is False
+assert I({})[0] is False
+assert I({"results": [{"id": "0", "response": {"env": 0, "messages": [
+    {"severity": "error", "pos": {"line": 3, "column": 2}, "data": "unsolved goals"}]}}]})[0] is False
+assert I({"results": [{"id": "0", "response": {"env": 0, "sorries": [{"goal": "⊢ True"}]}}]})[0] is False
+assert I({"results": [{"id": "0", "response": {"env": 0, "messages": [
+    {"severity": "warning", "pos": {"line": 3, "column": 2}, "data": "declaration uses 'sorry'"}]}}]})[0] is False
+print("10 ok: Lean response interpretation fails closed")
 print("ALL PASSED")

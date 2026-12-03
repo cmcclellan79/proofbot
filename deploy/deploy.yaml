@@ -75,7 +75,7 @@ services:
 
   # ── Lean checker: Lean 4 + Mathlib REPL pool (Kimina Lean Server) ──
   lean:
-    image: ghcr.io/cmcclellan79/proofbot-lean:0.1.0           # build from ./lean
+    image: ghcr.io/cmcclellan79/proofbot-lean:0.1.1           # build from ./lean
     env:
       - LEAN_SERVER_API_KEY=CHANGE_ME_LEAN
       - LEAN_SERVER_MAX_REPLS=3                           # parallel Lean processes per replica

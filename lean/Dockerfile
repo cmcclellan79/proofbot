@@ -14,7 +14,7 @@ ARG LEAN_VERSION=v4.15.0
 ARG KIMINA_VERSION=2.1.2
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git curl ca-certificates build-essential \
+ && apt-get install -y --no-install-recommends git curl ca-certificates build-essential jq \
  && rm -rf /var/lib/apt/lists/*
 
 RUN pip install --no-cache-dir "kimina-ast-server==${KIMINA_VERSION}"

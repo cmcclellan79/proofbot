@@ -161,7 +161,7 @@ It proves the statement it was given, in Lean. It does **not** prove that the st
 
 ## Known gaps
 
-- `orchestrator/proofbot/lean.py` assumes Kimina's `/api/check` request and response format. Confirm it at `http://<lean>:8000/docs` for the version pinned in `lean/Dockerfile`.
+- `orchestrator/proofbot/lean.py` was checked against the `/api/check` format in kimina-ast-server 2.1.2. Re-check it if you change `KIMINA_VERSION` in `lean/Dockerfile`.
 - Pin the vLLM image tag (not `latest`) and the Python dependencies before production.
 - `lean/Dockerfile` uses the `kimina-ast-server` PyPI package because its setup command is documented. It's a variant of Project Numina's original server.
 
